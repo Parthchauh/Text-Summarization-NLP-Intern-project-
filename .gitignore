@@ -1,0 +1,48 @@
+# ── Byte-compiled / optimized ──
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ── Virtual environments ──
+.env
+.venv/
+venv/
+ENV/
+
+# ── Model weights (too large for GitHub) ──
+models/
+Week3_Submission/models/
+Week4_Submission/models/
+Week5_Submission/models/
+*.pt
+*.bin
+*.safetensors
+*.h5
+*.pb
+*.onnx
+
+# ── Raw data (download via script) ──
+data/raw/
+
+# ── Jupyter ──
+.ipynb_checkpoints/
+
+# ── IDE & OS ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ── Streamlit ──
+.streamlit/
+
+# ── Logs ──
+*.log
+models/ 
+data/ 
+*.bin 
+*.pt 
+*.safetensors 
+__pycache__/ 
+*.pyc 
+*.zip  

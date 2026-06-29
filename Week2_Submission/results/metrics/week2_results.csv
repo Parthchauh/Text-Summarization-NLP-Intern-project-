@@ -1,0 +1,21 @@
+Model,Approach,Accuracy,Precision_Macro,Recall_Macro,F1_Macro,F1_Weighted,Train_Time_s
+TF-IDF(word_feat5000)+logistic_regression,Classical ML,0.7936,0.5656,0.7409,0.5643,0.8488,12.7
+TF-IDF(word_feat5000)+svm,Classical ML,0.788,0.5637,0.7379,0.5599,0.8451,9.99
+TF-IDF(word_feat5000)+naive_bayes,Classical ML,0.9501,0.7255,0.5092,0.5058,0.9276,0.77
+TF-IDF(word_feat5000)+random_forest,Classical ML,0.8073,0.553,0.6761,0.5528,0.8565,652.92
+TF-IDF(word_feat10000)+logistic_regression,Classical ML,0.8282,0.566,0.7041,0.5753,0.8703,6.25
+TF-IDF(word_feat10000)+svm,Classical ML,0.8246,0.5644,0.7023,0.5723,0.868,14.98
+TF-IDF(word_feat10000)+naive_bayes,Classical ML,0.949,0.6827,0.5243,0.5334,0.9298,0.9
+TF-IDF(word_feat10000)+random_forest,Classical ML,0.8009,0.5525,0.6793,0.5502,0.8525,706.15
+TF-IDF(word_feat20000)+logistic_regression,Classical ML,0.8586,0.5685,0.6717,0.5843,0.8883,8.04
+TF-IDF(word_feat20000)+svm,Classical ML,0.8521,0.5658,0.6722,0.5799,0.8843,15.95
+TF-IDF(word_feat20000)+naive_bayes,Classical ML,0.949,0.6863,0.5269,0.5378,0.9302,0.81
+TF-IDF(word_feat20000)+random_forest,Classical ML,0.8065,0.5554,0.6861,0.5556,0.8562,785.49
+TF-IDF(char_feat10000)+logistic_regression,Classical ML,0.8004,0.5631,0.7235,0.5635,0.853,23.29
+TF-IDF(char_feat10000)+svm,Classical ML,0.7974,0.5642,0.7311,0.5638,0.8511,88.96
+TF-IDF(char_feat10000)+naive_bayes,Classical ML,0.9486,0.6307,0.511,0.5098,0.9273,2.14
+TF-IDF(char_feat10000)+random_forest,Classical ML,0.889,0.5847,0.6642,0.6057,0.9066,1082.24
+Word2Vec+logistic_regression,Embeddings,0.68,0.5395,0.687,0.4896,0.7703,18.94
+Word2Vec+svm,Embeddings,0.6762,0.54,0.6907,0.4885,0.7675,8.98
+SBERT+logistic_regression,Sentence Emb,0.7518,0.5539,0.7229,0.5348,0.8209,23.56
+SBERT+svm,Sentence Emb,0.7486,0.5543,0.7269,0.534,0.8187,23.84

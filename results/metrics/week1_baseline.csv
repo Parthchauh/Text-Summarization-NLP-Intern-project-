@@ -1,0 +1,5 @@
+Method,ROUGE-1,ROUGE-2,ROUGE-L,Avg_Latency_ms,N_Evaluated
+First Sentence,0.1549,0.0521,0.1319,0.2375,100
+Last Sentence,0.1008,0.0357,0.0898,0.2278,100
+Longest Sentence,0.1922,0.0694,0.162,0.812,100
+Lead-3 Sentences,0.2187,0.0822,0.1781,0.262,100

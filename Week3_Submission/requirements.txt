@@ -1,0 +1,31 @@
+# Week 3 — Transformer Fine-tuning for Abstractive Dialogue Summarization
+# Requirements
+
+# Core ML
+torch>=2.0
+transformers>=4.35
+datasets>=2.14
+evaluate>=0.4
+accelerate>=0.24
+
+# Tokenizer backends
+sentencepiece
+protobuf
+
+# ROUGE
+rouge_score
+sacrebleu
+
+# Data & visualization
+pandas
+numpy
+matplotlib
+seaborn
+tqdm
+
+# Week 2 carry-over
+scikit-learn>=1.3
+gensim>=4.3
+sentence-transformers>=2.2
+joblib
+nltk

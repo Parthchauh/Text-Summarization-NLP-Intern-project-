@@ -1,0 +1,15 @@
+kagglehub
+pandas
+numpy
+matplotlib
+seaborn
+nltk
+rouge-score
+scikit-learn
+tqdm
+nbformat
+tabulate
+plotly
+transformers
+torch
+streamlit
