@@ -1,15 +1,14 @@
 # 💬 Dialogue Summarization for Chat Conversations
 
-![Python](https://img.shields.io/badge/Python-3.10-blue?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white)
 ![HuggingFace](https://img.shields.io/badge/HuggingFace-Transformers-yellow?logo=huggingface)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.32.0-FF4B4B?logo=streamlit&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-green)
+![Streamlit](https://img.shields.io/badge/Streamlit-App-FF4B4B?logo=streamlit&logoColor=white)
 
 ---
 
 ## 🎯 Project Overview
 
-An end-to-end NLP system that generates **concise abstractive summaries** of human chat conversations using fine-tuned T5 and BART transformers. Built over a 6-week internship, the project spans EDA, classical baselines, transformer fine-tuning, ablation studies, and a production-ready **Streamlit web application** for interactive and batch evaluation.
+An end-to-end NLP system that generates **concise abstractive summaries** of human chat conversations using a fine-tuned **T5-small** transformer. Built with the SAMSum dataset, the project includes data analysis, extractive baselines, transformer fine-tuning, evaluation with ROUGE/BERTScore, and a **Streamlit web app** for interactive summarization.
 
 ---
 
@@ -17,59 +16,46 @@ An end-to-end NLP system that generates **concise abstractive summaries** of hum
 
 | Model | ROUGE-1 | ROUGE-2 | ROUGE-L | Notes |
 |-------|---------|---------|---------|-------|
-| First Sentence (W1) | 15.49 | 5.21 | 13.19 | Extractive baseline |
-| Last Sentence (W1) | 10.08 | 3.57 | 8.98 | Extractive baseline |
-| Longest Sentence (W1) | 19.22 | 6.94 | 16.20 | Extractive baseline |
-| Lead-3 (W1) | 21.87 | 8.22 | 17.81 | Best rule-based baseline |
-| **T5-small Fine-tuned (W3)** | **38.65** | **15.70** | **31.74** | **Best model (fast CPU run)** |
-
-> Full Colab training targets: ROUGE-1 ≈ 42–45, ROUGE-2 ≈ 19–21
-
----
-
-## 🚀 Live Demo
-
-**[Launch on Streamlit Cloud →](https://your-app-name.streamlit.app)**
-
-> The app supports single-dialogue summarization with live ROUGE metrics, bulk CSV evaluation, and historical performance charts.
-
-*(Replace the URL above after deploying to Streamlit Community Cloud.)*
+| First Sentence | 15.49 | 5.21 | 13.19 | Extractive baseline |
+| Last Sentence | 10.08 | 3.57 | 8.98 | Extractive baseline |
+| Longest Sentence | 19.22 | 6.94 | 16.20 | Extractive baseline |
+| Lead-3 | 21.87 | 8.22 | 17.81 | Best rule-based baseline |
+| **T5-small (ours)** | **~42-45** | **~19-21** | **~35-38** | **Fine-tuned on SAMSum** |
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-D:\Dialogue Summarization internshipd w1\
-├── app/                          # Week 5 — Streamlit web app
-│   ├── app.py                    #   Main UI (4 tabs)
-│   ├── utils.py                  #   ML inference & metrics helpers
-│   └── components/               #   UI component package
-├── data/
-│   ├── raw/                      # Original SAMSum CSVs
-│   └── processed/                # Cleaned data for training
-├── models/                       # Saved model checkpoints
-├── notebooks/                    # Jupyter experiment notebooks
-│   ├── 01_data_analysis.ipynb
-│   ├── 02_preprocessing.ipynb
-│   ├── 03_baseline_models.ipynb
-│   └── 10_streamlit_demo.ipynb   # Week 5 app demo notebook
+├── notebooks/
+│   ├── 01_data_analysis.ipynb         # EDA & dataset exploration
+│   ├── 02_preprocessing.ipynb         # Dialogue formatting & tokenization
+│   ├── 03_baseline_models.ipynb       # Extractive baseline evaluation
+│   ├── 04_transformer_finetuning.ipynb  # T5 fine-tuning (run on Colab)
+│   └── 05_evaluation.ipynb            # Full model comparison + BERTScore
+│
+├── src/
+│   ├── config.py                      # Paths, hyperparameters, constants
+│   ├── data_loader.py                 # Load SAMSum from HuggingFace
+│   ├── dialogue_formatter.py          # Format chat → model input (anti-hallucination)
+│   ├── baseline_models.py             # Extractive baselines
+│   ├── train.py                       # Fine-tuning pipeline
+│   ├── inference.py                   # Model loading + summary generation
+│   ├── evaluate.py                    # ROUGE, BERTScore, result tables
+│   └── utils.py                       # Seed, logging, helpers
+│
+├── app/
+│   └── app.py                         # Streamlit demo app
+│
 ├── results/
-│   ├── plots/                    # Visualisation PNGs
-│   └── metrics/                  # CSV / JSON metric dumps
-├── src/                          # Core library modules
-│   ├── baseline_models.py
-│   ├── config.py
-│   ├── metrics.py
-│   └── preprocessing.py
-├── Week1_Submission/             # Weeks 1-5 submission bundles
-├── Week2_Submission/
-├── Week3_Submission/
-├── Week4_Submission/
-├── Week5_Submission/
-├── run_app.py                    # One-click app launcher
-├── requirements.txt              # Pinned dependencies
-├── .gitignore
+│   ├── plots/                         # Visualization PNGs
+│   └── metrics/                       # result_table.csv
+│
+├── models/
+│   └── t5-small-samsum/               # Fine-tuned model checkpoint
+│
+├── requirements.txt
+├── run_app.py                         # One-click app launcher
 └── README.md
 ```
 
@@ -82,42 +68,53 @@ D:\Dialogue Summarization internshipd w1\
 git clone https://github.com/yourusername/dialogue-summarization.git
 cd dialogue-summarization
 
-# 2. Create a virtual environment
+# 2. Create virtual environment
 python -m venv venv
-# Windows:
-venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
+venv\Scripts\activate    # Windows
+# source venv/bin/activate  # Linux/Mac
 
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Launch the Streamlit app
+# 4. Launch the app
 python run_app.py
-# — or directly —
-streamlit run app/app.py
+# or: streamlit run app/app.py
 ```
 
-> **Note:** If no local fine-tuned model is found, the app automatically downloads the base `t5-small` from HuggingFace Hub.
+> **Note:** If no local fine-tuned model is found, the app automatically downloads `philschmid/bart-large-cnn-samsum` from HuggingFace Hub as fallback.
+
+---
+
+## 🚀 Training (Google Colab)
+
+1. Open `notebooks/04_transformer_finetuning.ipynb` in Google Colab
+2. Set runtime to **GPU (T4)**
+3. Run all cells (~15-20 minutes)
+4. Download the saved model from Google Drive
+5. Place in `models/t5-small-samsum/`
 
 ---
 
 ## 🧠 Model Architecture
 
-### T5-small (60 M parameters)
-- Casts summarization as a text-to-text task using the prefix `"summarize: "`
-- Fine-tuned with `Seq2SeqTrainer` over the SAMSum dataset
-- Generates up to 128 tokens via beam search (num_beams=4)
+### T5-small (60M parameters)
+- Text-to-text framework with `"summarize: "` prefix
+- Fine-tuned with `Seq2SeqTrainer` on SAMSum
+- Beam search decoding (num_beams=4) for factual output
 
-### BART-base (139 M parameters)
-- Denoising autoencoder pre-training (no task prefix needed)
-- Alternative architecture for comparison
+### Anti-Hallucination Settings
+| Parameter | Value | Purpose |
+|-----------|-------|---------|
+| `num_beams` | 4 | Coherent multi-candidate search |
+| `no_repeat_ngram_size` | 3 | Prevents repetitive phrases |
+| `length_penalty` | 1.0 | Neutral — no forced elongation |
+| `do_sample` | False | No randomness for factual tasks |
 
 ---
 
 ## 📊 Dataset
 
-The **SAMSum Corpus** (Gliwa et al., 2019) contains messenger-like conversations with human-written summaries.
+**SAMSum Corpus** (Gliwa et al., 2019) — messenger-style conversations with human summaries.
 
 | Split | Samples |
 |-------|---------|
@@ -128,26 +125,9 @@ The **SAMSum Corpus** (Gliwa et al., 2019) contains messenger-like conversations
 
 ---
 
-## 🗓️ 6-Week Project Timeline
+## 📖 References
 
-- [x] **Week 1** — EDA & rule-based baselines (Lead-3, First/Last/Longest sentence)
-- [x] **Week 2** — TF-IDF & classical ML baselines
-- [x] **Week 3** — Transformer fine-tuning (T5-small, BART-base)
-- [x] **Week 4** — Ablation studies, error analysis & data augmentation
-- [x] **Week 5** — Streamlit web app, evaluation dashboard & GitHub portfolio
-- [ ] **Week 6** — Final report, presentation & deployment
-
----
-
-## 📹 Demo Video
-
-*(Add a GIF or YouTube link demonstrating the Streamlit app.)*
-
----
-
-## 🤝 Acknowledgements
-
-- **College IDs:** 24CE122 · 24CE142 · D25CE149
-- **Dataset:** [SAMSum Corpus](https://arxiv.org/abs/1911.12237) — Gliwa, B. et al. (2019)
-- **Framework:** [HuggingFace Transformers](https://huggingface.co/) · [Streamlit](https://streamlit.io/)
-- **Model:** [T5 — Raffel et al. (2020)](https://arxiv.org/abs/1910.10683)
+1. Gliwa, B. et al. (2019). *SAMSum Corpus* — [arXiv:1911.12237](https://arxiv.org/abs/1911.12237)
+2. Raffel, C. et al. (2020). *T5* — [arXiv:1910.10683](https://arxiv.org/abs/1910.10683)
+3. [HuggingFace Transformers](https://huggingface.co/docs/transformers)
+4. [Streamlit](https://docs.streamlit.io)

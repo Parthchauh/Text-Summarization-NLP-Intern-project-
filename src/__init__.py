@@ -1,8 +1,7 @@
 """
-Dialogue Summarization Internship - Week 1
-Author: Senior NLP Engineer & Python Developer
-This package contains modules for data loading, preprocessing, tokenization, baseline models, metrics, and visualization.
+Dialogue Summarization — src package
+=====================================
+Core library for data loading, preprocessing, training, inference, and evaluation.
 """
 
-__all__ = []
-print("✅ src/__init__.py completed successfully")
+__version__ = "1.0.0"
