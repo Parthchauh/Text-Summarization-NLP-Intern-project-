@@ -1,61 +1,90 @@
+"""
+src/config.py
+=============
+Central configuration for paths, model hyperparameters, and constants.
+All paths are resolved dynamically — no hardcoded absolute paths.
+"""
+
 import os
 from pathlib import Path
 
-# Project paths using pathlib
-PROJECT_ROOT = Path(r"D:\Dialogue Summarization internshipd w1")
-DATA_DIR = PROJECT_ROOT / "data"
-RAW_DIR = DATA_DIR / "raw"
-PROCESSED_DIR = DATA_DIR / "processed"
-INTERIM_DIR = DATA_DIR / "interim"
+# ─────────────────────────────────────────────
+# PATHS (dynamic, works on any machine)
+# ─────────────────────────────────────────────
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-RESULTS_DIR = PROJECT_ROOT / "results"
-PLOTS_DIR = RESULTS_DIR / "plots"
-METRICS_DIR = RESULTS_DIR / "metrics"
-LOGS_DIR = RESULTS_DIR / "experiment_logs"
-PREDICTIONS_DIR = RESULTS_DIR / "predictions"
+DATA_DIR        = PROJECT_ROOT / "data"
+RAW_DIR         = DATA_DIR / "raw"
+PROCESSED_DIR   = DATA_DIR / "processed"
 
-MODELS_DIR = PROJECT_ROOT / "models"
-BASELINE_MODEL_DIR = MODELS_DIR / "baseline"
-TRANSFORMER_MODEL_DIR = MODELS_DIR / "transformers"
+RESULTS_DIR     = PROJECT_ROOT / "results"
+PLOTS_DIR       = RESULTS_DIR / "plots"
+METRICS_DIR     = RESULTS_DIR / "metrics"
+EXAMPLES_DIR    = RESULTS_DIR / "examples"
 
-REPORT_DIR = PROJECT_ROOT / "report"
+MODELS_DIR      = PROJECT_ROOT / "models"
+FINETUNED_DIR   = MODELS_DIR / "t5-small-samsum"
 
-# Week1 Submission folder layout
-SUBMISSION_ROOT = PROJECT_ROOT / "Week1_Submission"
-SUBMISSION_NOTEBOOKS = SUBMISSION_ROOT / "notebooks"
-SUBMISSION_RESULTS = SUBMISSION_ROOT / "results"
-SUBMISSION_SRC = SUBMISSION_ROOT / "src"
+REPORT_DIR      = PROJECT_ROOT / "report"
 
-# Constants
-DATASET_ID = "nileshmalode1/samsum-dataset-text-summarization"
-TOKENIZER_NAME = "t5-small"
-MAX_TOKEN_LENGTH = 512
-RANDOM_SEED = 42
-PLOT_DPI = 300
+# ─────────────────────────────────────────────
+# DATASET
+# ─────────────────────────────────────────────
+DATASET_NAME    = "samsum"          # HuggingFace datasets ID
+DIALOGUE_COL    = "dialogue"
+SUMMARY_COL     = "summary"
+
+# ─────────────────────────────────────────────
+# MODEL
+# ─────────────────────────────────────────────
+BASE_MODEL      = "t5-small"        # 60M params — fast training, good quality
+MODEL_PREFIX    = "summarize: "     # Required prefix for T5 summarization
+
+# HuggingFace Hub fallback (pre-trained on SAMSum, no local training needed)
+HF_FALLBACK_MODEL = "philschmid/bart-large-cnn-samsum"
+
+# ─────────────────────────────────────────────
+# TRAINING HYPERPARAMETERS
+# ─────────────────────────────────────────────
+MAX_INPUT_LENGTH    = 512           # T5-small max input tokens
+MAX_TARGET_LENGTH   = 128           # Max summary tokens
+LEARNING_RATE       = 3e-4          # Standard for T5 fine-tuning
+BATCH_SIZE          = 8             # Per-device (Colab T4: 16GB VRAM)
+GRADIENT_ACCUM      = 2             # Effective batch size = 16
+NUM_EPOCHS          = 3             # 3 epochs over SAMSum (14K samples)
+WARMUP_RATIO        = 0.1           # 10% warmup steps
+WEIGHT_DECAY        = 0.01          # L2 regularization
+EVAL_STEPS          = 250           # Evaluate every 250 steps
+SAVE_STEPS          = 250           # Save checkpoint every 250 steps
+EARLY_STOPPING_PATIENCE = 2        # Stop if val ROUGE-2 doesn't improve for 2 evals
+
+# ─────────────────────────────────────────────
+# GENERATION / DECODING (anti-hallucination)
+# ─────────────────────────────────────────────
+NUM_BEAMS               = 4        # Beam search width
+NO_REPEAT_NGRAM_SIZE    = 3        # Block repeated 3-grams
+LENGTH_PENALTY          = 1.0      # Neutral — >1.5 forces longer text → hallucination risk
+REPETITION_PENALTY      = 1.2      # Mild token repetition penalty
+MIN_SUMMARY_LENGTH      = 10       # Minimum output tokens
+MAX_NEW_TOKENS          = 128      # Maximum output tokens
+
+# ─────────────────────────────────────────────
+# EVALUATION
+# ─────────────────────────────────────────────
 ROUGE_KEYS = ["rouge1", "rouge2", "rougeL"]
-N_EVAL_SAMPLES = 100
+SEED       = 42
 
+# ─────────────────────────────────────────────
+# DIRECTORY SETUP
+# ─────────────────────────────────────────────
 def setup_directories():
-    """Create all required project directories in a structured manner."""
-    directories = [
-        RAW_DIR,
-        PROCESSED_DIR,
-        INTERIM_DIR,
-        PLOTS_DIR,
-        METRICS_DIR,
-        LOGS_DIR,
-        PREDICTIONS_DIR,
-        BASELINE_MODEL_DIR,
-        TRANSFORMER_MODEL_DIR,
-        REPORT_DIR,
-        SUBMISSION_ROOT,
-        SUBMISSION_NOTEBOOKS,
-        SUBMISSION_RESULTS,
-        SUBMISSION_SRC
-    ]
-    for directory in directories:
-        os.makedirs(directory, exist_ok=True)
+    """Create all project directories."""
+    for d in [RAW_DIR, PROCESSED_DIR, PLOTS_DIR, METRICS_DIR,
+              EXAMPLES_DIR, FINETUNED_DIR, REPORT_DIR]:
+        os.makedirs(d, exist_ok=True)
+
 
 if __name__ == "__main__":
     setup_directories()
-    print("✅ src/config.py completed successfully")
+    print(f"✅ Project root: {PROJECT_ROOT}")
+    print(f"✅ All directories created.")

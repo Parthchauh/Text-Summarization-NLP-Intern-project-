@@ -1,48 +1,48 @@
-# ── Byte-compiled / optimized ──
+# ────── Python ──────
 __pycache__/
 *.py[cod]
-*$py.class
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
 
-# ── Virtual environments ──
-.env
-.venv/
+# ────── Virtual Environment ──────
 venv/
-ENV/
+.venv/
+env/
 
-# ── Model weights (too large for GitHub) ──
-models/
-Week3_Submission/models/
-Week4_Submission/models/
-Week5_Submission/models/
-*.pt
-*.bin
-*.safetensors
-*.h5
-*.pb
-*.onnx
-
-# ── Raw data (download via script) ──
-data/raw/
-
-# ── Jupyter ──
-.ipynb_checkpoints/
-
-# ── IDE & OS ──
+# ────── IDE ──────
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
+
+# ────── Jupyter ──────
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ────── Data ──────
+data/
+*.csv
+!results/metrics/result_table.csv
+!results/metrics/baseline_results.csv
+
+# ────── Models (large files) ──────
+models/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# ────── OS ──────
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# ── Streamlit ──
-.streamlit/
-
-# ── Logs ──
+# ────── Misc ──────
 *.log
-models/ 
-data/ 
-*.bin 
-*.pt 
-*.safetensors 
-__pycache__/ 
-*.pyc 
-*.zip  
+*.tmp
+.env

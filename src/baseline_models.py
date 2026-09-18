@@ -1,124 +1,96 @@
 """
-Rule-based baseline models for dialogue summarization:
-1. First Sentence Baseline
-2. Last Sentence Baseline
-3. Longest Sentence Baseline
-4. Lead-3 Sentences Baseline
+src/baseline_models.py
+======================
+Extractive baseline summarizers for dialogue text.
+These serve as lower-bound benchmarks for the transformer model.
 """
 
-import time
-import pandas as pd
-from tqdm import tqdm
+from src.utils import get_logger
 
-try:
-    from src.preprocessing import tokenize_sentences, tokenize_words
-except ImportError:
-    from preprocessing import tokenize_sentences, tokenize_words
+logger = get_logger(__name__)
+
 
 def first_sentence_baseline(dialogue: str) -> str:
-    """
-    Extracts the first sentence from the dialogue as summary.
-    
-    Args:
-        dialogue (str): Input dialogue string.
-        
-    Returns:
-        str: Summary (first sentence).
-    """
-    sentences = tokenize_sentences(dialogue)
-    if not sentences:
+    """Extract the first line/turn of the dialogue as summary."""
+    lines = [l.strip() for l in dialogue.split("\n") if l.strip()]
+    if not lines:
         return ""
-    return sentences[0].strip()
+    # Remove speaker tag if present
+    line = lines[0]
+    if ":" in line:
+        line = line.split(":", 1)[1].strip()
+    return line
+
 
 def last_sentence_baseline(dialogue: str) -> str:
-    """
-    Extracts the last sentence from the dialogue as summary.
-    
-    Args:
-        dialogue (str): Input dialogue string.
-        
-    Returns:
-        str: Summary (last sentence).
-    """
-    sentences = tokenize_sentences(dialogue)
-    if not sentences:
+    """Extract the last line/turn of the dialogue as summary."""
+    lines = [l.strip() for l in dialogue.split("\n") if l.strip()]
+    if not lines:
         return ""
-    return sentences[-1].strip()
+    line = lines[-1]
+    if ":" in line:
+        line = line.split(":", 1)[1].strip()
+    return line
+
 
 def longest_sentence_baseline(dialogue: str) -> str:
-    """
-    Finds and extracts the longest sentence by word count.
-    
-    Args:
-        dialogue (str): Input dialogue string.
-        
-    Returns:
-        str: Summary (longest sentence).
-    """
-    sentences = tokenize_sentences(dialogue)
-    if not sentences:
+    """Extract the longest line/turn by word count."""
+    lines = [l.strip() for l in dialogue.split("\n") if l.strip()]
+    if not lines:
         return ""
-    
-    longest_sent = ""
-    max_len = -1
-    
-    for sentence in sentences:
-        words = tokenize_words(sentence)
-        word_count = len(words)
-        if word_count > max_len:
-            max_len = word_count
-            longest_sent = sentence
-            
-    return longest_sent.strip()
+    # Find longest by word count
+    longest = max(lines, key=lambda l: len(l.split()))
+    if ":" in longest:
+        longest = longest.split(":", 1)[1].strip()
+    return longest
 
-def lead_3_sentences_baseline(dialogue: str) -> str:
-    """
-    Extracts the first three sentences from the dialogue as summary.
-    
-    Args:
-        dialogue (str): Input dialogue string.
-        
-    Returns:
-        str: Summary (lead-3 sentences).
-    """
-    sentences = tokenize_sentences(dialogue)
-    if not sentences:
+
+def lead_3_baseline(dialogue: str) -> str:
+    """Concatenate the first 3 lines/turns as summary."""
+    lines = [l.strip() for l in dialogue.split("\n") if l.strip()]
+    if not lines:
         return ""
-    return " ".join(sentences[:3]).strip()
+    selected = lines[:3]
+    # Remove speaker tags and join
+    cleaned = []
+    for line in selected:
+        if ":" in line:
+            line = line.split(":", 1)[1].strip()
+        cleaned.append(line)
+    return " ".join(cleaned)
 
-def run_all_baselines(df: pd.DataFrame, text_column: str = "cleaned_dialogue") -> dict[str, list[str]]:
+
+# Registry of all baselines
+BASELINES = {
+    "First Sentence":   first_sentence_baseline,
+    "Last Sentence":    last_sentence_baseline,
+    "Longest Sentence": longest_sentence_baseline,
+    "Lead-3 Sentences": lead_3_baseline,
+}
+
+
+def run_all_baselines(dialogues: list) -> dict:
     """
-    Runs all four baseline methods on a given DataFrame and returns predictions.
-    
+    Run all baseline methods on a list of dialogues.
+
     Args:
-        df (pd.DataFrame): Dataframe containing the dialogue column.
-        text_column (str): Target text column name.
-        
+        dialogues: List of dialogue strings.
+
     Returns:
-        dict[str, list[str]]: Dictionary with baseline names as keys and predictions as list of strings.
+        dict mapping baseline name → list of predicted summaries.
     """
-    baselines = {
-        "first_sentence": [],
-        "last_sentence": [],
-        "longest_sentence": [],
-        "lead_3": []
-    }
-    
-    for idx, row in tqdm(df.iterrows(), total=len(df), desc="Running baselines"):
-        dialogue = str(row[text_column])
-        
-        baselines["first_sentence"].append(first_sentence_baseline(dialogue))
-        baselines["last_sentence"].append(last_sentence_baseline(dialogue))
-        baselines["longest_sentence"].append(longest_sentence_baseline(dialogue))
-        baselines["lead_3"].append(lead_3_sentences_baseline(dialogue))
-        
-    return baselines
+    results = {}
+    for name, func in BASELINES.items():
+        results[name] = [func(d) for d in dialogues]
+        logger.info(f"  ✅ {name}: generated {len(dialogues)} summaries")
+    return results
+
 
 if __name__ == "__main__":
-    dialogue = "Amanda: Hi John, did you complete the homework? John: No, I didn't. It was extremely hard. I spent hours but couldn't solve it. Amanda: I can help you with it tonight."
-    print("Dialogue:", dialogue)
-    print("First Sentence:", first_sentence_baseline(dialogue))
-    print("Last Sentence:", last_sentence_baseline(dialogue))
-    print("Longest Sentence:", longest_sentence_baseline(dialogue))
-    print("Lead-3 Sentences:", lead_3_sentences_baseline(dialogue))
-    print("✅ src/baseline_models.py completed successfully")
+    sample = (
+        "Amanda: Hi John, did you complete the homework?\n"
+        "John: No, I didn't. It was extremely hard.\n"
+        "Amanda: I can help you with it tonight."
+    )
+    for name, func in BASELINES.items():
+        print(f"{name}: {func(sample)}")

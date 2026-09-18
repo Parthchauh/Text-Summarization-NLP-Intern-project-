@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dialogue Summarizer | AI-Powered Chat Summarization</title>
+    <meta name="description" content="Generate concise abstractive summaries of chat conversations using a fine-tuned T5 transformer model. Supports ROUGE evaluation metrics.">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        surface: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            700: '#1e293b',
+                            800: '#0f172a',
+                            900: '#020617',
+                            950: '#010312',
+                        },
+                        accent: {
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                        },
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-out',
+                        'slide-up': 'slideUp 0.5s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2s infinite linear',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '-200% 0' },
+                            '100%': { backgroundPosition: '200% 0' },
+                        },
+                        glow: {
+                            '0%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.15)' },
+                            '100%': { boxShadow: '0 0 40px rgba(99, 102, 241, 0.35)' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body class="dark bg-surface-950 text-slate-200 font-sans min-h-screen antialiased">
+    <!-- ═══════════ BACKGROUND GRADIENT ═══════════ -->
+    <div class="fixed inset-0 -z-10 overflow-hidden">
+        <div class="absolute top-0 -left-40 w-[500px] h-[500px] bg-accent-500/10 rounded-full blur-[120px]"></div>
+        <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-purple-600/8 rounded-full blur-[140px]"></div>
+        <div class="absolute top-1/2 left-1/2 w-[400px] h-[400px] bg-emerald-500/5 rounded-full blur-[100px]"></div>
+    </div>
+
+    <!-- ═══════════ HEADER ═══════════ -->
+    <header class="sticky top-0 z-50 backdrop-blur-xl bg-surface-950/70 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-accent-500 to-purple-600 flex items-center justify-center shadow-lg shadow-accent-500/25">
+                        <span class="text-xl">💬</span>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
+                            Dialogue Summarizer
+                        </h1>
+                        <p class="text-xs text-slate-500">Fine-tuned T5 · SAMSum Corpus</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div id="healthStatus" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-800/80 border border-white/5 text-xs">
+                        <span class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse" id="healthDot"></span>
+                        <span id="healthText" class="text-slate-400">Connecting...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══════════ MAIN CONTENT ═══════════ -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Example Dialogues -->
+        <section class="mb-8 animate-fade-in">
+            <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                Load Example
+            </h2>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="exampleButtons">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Two-Column Layout -->
+        <div class="grid lg:grid-cols-2 gap-6">
+
+            <!-- ── LEFT: Input Panel ── -->
+            <div class="space-y-6 animate-slide-up" style="animation-delay: 0.1s">
+                <!-- Dialogue Input -->
+                <div class="glass-card rounded-2xl p-6">
+                    <label for="dialogueInput" class="block text-sm font-semibold text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        Chat Dialogue
+                    </label>
+                    <textarea
+                        id="dialogueInput"
+                        rows="10"
+                        class="w-full bg-surface-900/60 border border-white/8 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-accent-500/40 focus:border-accent-500/40 transition-all duration-300 resize-none font-mono leading-relaxed"
+                        placeholder="Hannah: Hey, do you have Betty's number?&#10;Amanda: Lemme check&#10;Amanda: Sorry, can't find it.&#10;Hannah: Thanks anyway!"
+                    ></textarea>
+                    <p class="text-xs text-slate-500 mt-2">Paste a multi-turn conversation using "Speaker: message" format</p>
+                </div>
+
+                <!-- Reference Summary (Optional) -->
+                <div class="glass-card rounded-2xl p-6">
+                    <label for="referenceInput" class="block text-sm font-semibold text-slate-300 mb-2 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Reference Summary
+                        <span class="text-slate-500 font-normal">(optional — enables ROUGE metrics)</span>
+                    </label>
+                    <input
+                        type="text"
+                        id="referenceInput"
+                        class="w-full bg-surface-900/60 border border-white/8 rounded-xl px-4 py-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500/40 transition-all duration-300"
+                        placeholder="Optional gold-standard summary for ROUGE evaluation..."
+                    >
+                </div>
+
+                <!-- Generation Parameters -->
+                <details class="glass-card rounded-2xl overflow-hidden group">
+                    <summary class="px-6 py-4 cursor-pointer flex items-center justify-between hover:bg-white/2 transition-colors">
+                        <span class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            Generation Parameters
+                        </span>
+                        <svg class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </summary>
+                    <div class="px-6 pb-5 pt-2 space-y-4 border-t border-white/5">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="param-label">Beam Width</label>
+                                <input type="range" id="paramBeams" min="1" max="8" value="4" class="param-slider">
+                                <div class="flex justify-between text-xs text-slate-500"><span>1</span><span id="paramBeamsVal" class="text-accent-400 font-medium">4</span><span>8</span></div>
+                            </div>
+                            <div>
+                                <label class="param-label">Max Tokens</label>
+                                <input type="range" id="paramMaxTokens" min="32" max="256" value="128" step="16" class="param-slider">
+                                <div class="flex justify-between text-xs text-slate-500"><span>32</span><span id="paramMaxTokensVal" class="text-accent-400 font-medium">128</span><span>256</span></div>
+                            </div>
+                            <div>
+                                <label class="param-label">No-Repeat N-gram</label>
+                                <input type="range" id="paramNgram" min="0" max="5" value="3" class="param-slider">
+                                <div class="flex justify-between text-xs text-slate-500"><span>0</span><span id="paramNgramVal" class="text-accent-400 font-medium">3</span><span>5</span></div>
+                            </div>
+                            <div>
+                                <label class="param-label">Length Penalty</label>
+                                <input type="range" id="paramLenPenalty" min="0.5" max="3.0" value="1.0" step="0.1" class="param-slider">
+                                <div class="flex justify-between text-xs text-slate-500"><span>0.5</span><span id="paramLenPenaltyVal" class="text-accent-400 font-medium">1.0</span><span>3.0</span></div>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="param-label">Repetition Penalty</label>
+                                <input type="range" id="paramRepPenalty" min="1.0" max="2.0" value="1.2" step="0.1" class="param-slider">
+                                <div class="flex justify-between text-xs text-slate-500"><span>1.0</span><span id="paramRepPenaltyVal" class="text-accent-400 font-medium">1.2</span><span>2.0</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Generate Button -->
+                <button
+                    id="generateBtn"
+                    class="w-full relative overflow-hidden rounded-xl py-4 px-6 font-semibold text-white bg-gradient-to-r from-accent-500 to-purple-600 hover:from-accent-600 hover:to-purple-700 shadow-lg shadow-accent-500/25 hover:shadow-accent-500/40 transition-all duration-300 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100 group"
+                >
+                    <span id="btnText" class="flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        Generate Summary
+                    </span>
+                    <span id="btnLoading" class="hidden flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        Generating...
+                    </span>
+                </button>
+            </div>
+
+            <!-- ── RIGHT: Results Panel ── -->
+            <div class="space-y-6 animate-slide-up" style="animation-delay: 0.2s">
+
+                <!-- Summary Output -->
+                <div id="resultCard" class="glass-card rounded-2xl p-6 hidden">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Generated Summary
+                    </h3>
+                    <div id="summaryText" class="bg-gradient-to-br from-accent-500/8 to-purple-600/8 border border-accent-500/15 rounded-xl p-4 text-sm text-slate-200 leading-relaxed"></div>
+                </div>
+
+                <!-- ROUGE Metrics -->
+                <div id="rougeCard" class="glass-card rounded-2xl p-6 hidden">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        ROUGE Evaluation
+                    </h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="metric-card">
+                            <span class="metric-label">ROUGE-1</span>
+                            <span id="rouge1" class="metric-value">—</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">ROUGE-2</span>
+                            <span id="rouge2" class="metric-value">—</span>
+                        </div>
+                        <div class="metric-card">
+                            <span class="metric-label">ROUGE-L</span>
+                            <span id="rougeL" class="metric-value">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Stats -->
+                <div id="statsCard" class="glass-card rounded-2xl p-6 hidden">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-4 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        Model Stats
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="stat-item">
+                            <span class="stat-label">Latency</span>
+                            <span id="statLatency" class="stat-value">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Model</span>
+                            <span id="statModel" class="stat-value text-xs">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Input Tokens</span>
+                            <span id="statInputTokens" class="stat-value">—</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Output Tokens</span>
+                            <span id="statOutputTokens" class="stat-value">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="glass-card rounded-2xl p-12 flex flex-col items-center justify-center text-center">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-accent-500/20 to-purple-600/20 flex items-center justify-center mb-5 animate-glow">
+                        <svg class="w-10 h-10 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-300 mb-2">Ready to Summarize</h3>
+                    <p class="text-sm text-slate-500 max-w-xs">Paste a chat dialogue on the left or load an example, then click <strong class="text-accent-400">Generate Summary</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════ ABOUT SECTION ═══════════ -->
+        <section class="mt-16 mb-12 animate-fade-in">
+            <div class="glass-card rounded-2xl p-8">
+                <h2 class="text-lg font-bold text-slate-200 mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-accent-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    About This Project
+                </h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div>
+                        <h3 class="text-sm font-semibold text-accent-400 mb-2">Dataset</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">SAMSum Corpus</strong> — 16,369 messenger-like conversations with linguist-written summaries.
+                        </p>
+                        <div class="mt-3 text-xs text-slate-500 space-y-1">
+                            <div class="flex justify-between"><span>Train</span><span class="text-slate-400">14,732</span></div>
+                            <div class="flex justify-between"><span>Validation</span><span class="text-slate-400">818</span></div>
+                            <div class="flex justify-between"><span>Test</span><span class="text-slate-400">819</span></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-accent-400 mb-2">Architecture</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">
+                            <strong class="text-slate-300">T5-small</strong> (60M params) fine-tuned on SAMSum with beam search decoding and anti-hallucination constraints.
+                        </p>
+                        <div class="mt-3 text-xs text-slate-500">
+                            <code class="text-accent-400/80">summarize: Speaker: text</code>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-semibold text-accent-400 mb-2">Anti-Hallucination</h3>
+                        <div class="text-xs text-slate-500 space-y-1">
+                            <div class="flex justify-between"><span>num_beams</span><span class="text-slate-400">4</span></div>
+                            <div class="flex justify-between"><span>no_repeat_ngram</span><span class="text-slate-400">3</span></div>
+                            <div class="flex justify-between"><span>length_penalty</span><span class="text-slate-400">1.0</span></div>
+                            <div class="flex justify-between"><span>repetition_penalty</span><span class="text-slate-400">1.2</span></div>
+                            <div class="flex justify-between"><span>do_sample</span><span class="text-slate-400">False</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="border-t border-white/5 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs text-slate-500">
+            <span>Dialogue Summarizer · Built with T5 & FastAPI</span>
+            <span>NLP Intern Project</span>
+        </div>
+    </footer>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
